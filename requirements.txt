@@ -1,0 +1,11 @@
+torch
+pytorch-lightning
+tqdm
+cesnet-datazoo
+pandas
+numpy
+scikit-learn
+matplotlib
+seaborn
+pyyaml
+umap-learn

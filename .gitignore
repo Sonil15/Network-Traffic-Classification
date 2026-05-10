@@ -1,0 +1,33 @@
+# CESNET DataZoo / local HDF5 downloads
+data/
+
+# Training outputs, checkpoints, Lightning logs
+outputs/
+lightning_logs/
+**/csv_logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.so
+.venv/
+venv/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Misc
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

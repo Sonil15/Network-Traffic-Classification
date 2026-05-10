@@ -1,0 +1,20 @@
+Context-Aware Flow Embeddings for Adaptive AI based Network Traffic Classification
+
+Problem Statement
+Traditional network traffic classification methods are ineffective in dynamic environments and for new traffic types due to their reliance on deep packet inspection (DPI) and static rule-based systems. These approaches struggle with encrypted traffic and evolving network conditions. The goal is to develop a packet flow encoder that generates context-aware embeddings using flow-level features and network characteristics (e.g., RTT, jitter) to enable accurate traffic classification in real-time and under changing conditions. For instance, a video streaming flow should be embedded closer to other streaming flows than to gaming traffic. This requires a system that adapts to emerging traffic types (eg: XR), and generalizes across diverse network scenarios.
+
+Key Expectations & Deliverables
+Encoder Model: Design a neural network architecture (e.g., LSTM, Transformer, or CRNN) that combines flow features (5-tuple, packet rate, inter-arrival times) with network characteristics (RTT, jitter) to produce embedding vectors.
+Contrastive Learning: Implement a contrastive loss function to train the encoder, ensuring that similar traffic types (eg: Youtube and Netflix) are embedded closely, while dissimilar types (eg: videos streaming vs gaming) are separated.
+Classifier Integration: Use the embeddings to train a downstream classifier (e.g., k-NN, SVM) that can identify traffic types with high accuracy.
+Definitive Target KPIs & Benchmarks
+Embedding Similarity: Cosine similarity of > 0.7 for intra-class traffic (eg: Youtube and Netflix) and < 0.3 for inter-class traffic (eg: videos streaming vs gaming).
+Classification Accuracy: At least 90% accuracy on a test dataset of encrypted and unencrypted traffic types.
+Generalization: Demonstrate the model's ability to generalize to new, unseen traffic types with at least 85% accuracy in cross-validation tests.
+Real-Time Performance: Ensure the model can process and classify traffic in < 100 ms per flow for real-time applications.
+Suggested Open Models & Datasets
+5G Traffic Datasets: https://www.kaggle.com/datasets/kimdaegyeom/5g-traffic-datasets
+CESNET-QUIC22: A dataset with encrypted QUIC traffic, including packet sizes, inter-packet times, and SNI domains, suitable for training and testing the encoder.
+MAWI Dataset: A real-world traffic dataset with diverse flow patterns and encrypted traffic, ideal for evaluating generalization and robustness.
+PacketCLIP: A multi-modal embedding framework that aligns packet data with natural language descriptions, used for interpretability and semantic reasoning.
+Generating a dataset using Manual Packet Capture (eg: Running Youtube/Netflix in good/bad network conditions).
