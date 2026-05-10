@@ -91,6 +91,21 @@ def parse_args() -> argparse.Namespace:
         help="Stage 2: RandomForest verbosity (0=quiet, 1+=tree construction progress).",
     )
     p.add_argument(
+        "--rf-n-jobs",
+        type=int,
+        default=-1,
+        help="Stage 2: RandomForest n_jobs during fit (default: all cores).",
+    )
+    p.add_argument(
+        "--rf-predict-n-jobs",
+        type=int,
+        default=None,
+        help=(
+            "Stage 2: RandomForest n_jobs during predict / streaming. "
+            "Default: same as --rf-n-jobs. Use 1 on low-RAM hosts (e.g. Kaggle) to avoid OOM."
+        ),
+    )
+    p.add_argument(
         "--stage2-max-train-embed",
         type=int,
         default=None,
@@ -263,19 +278,26 @@ def main() -> None:
             )
 
         print(
-            f"Fitting RandomForest (n_jobs=-1, verbose={args.rf_verbose})...",
+            f"Fitting RandomForest (n_jobs={args.rf_n_jobs}, verbose={args.rf_verbose})...",
             flush=True,
         )
         rf = RandomForestClassifier(
             n_estimators=200,
             max_depth=None,
             class_weight="balanced_subsample",
-            n_jobs=-1,
+            n_jobs=args.rf_n_jobs,
             random_state=42,
             verbose=max(0, args.rf_verbose),
         )
         rf.fit(Xt, yt)
-        print("RandomForest fit complete.", flush=True)
+        pred_jobs = (
+            args.rf_predict_n_jobs if args.rf_predict_n_jobs is not None else args.rf_n_jobs
+        )
+        rf.n_jobs = pred_jobs
+        print(
+            f"RandomForest fit complete. Predict/streaming will use n_jobs={pred_jobs}.",
+            flush=True,
+        )
 
         cat_lookup = label_to_cat.numpy()
 

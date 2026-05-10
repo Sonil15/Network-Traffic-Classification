@@ -67,6 +67,13 @@ def collect_embeddings(
     return z_cat, y_cat
 
 
+def _consolidate_arr_list(parts: list[np.ndarray], *, every: int = 32) -> list[np.ndarray]:
+    """Merge many small arrays to cut Python overhead and RAM fragmentation (long test streams)."""
+    if len(parts) >= every:
+        return [np.concatenate(parts, axis=0)]
+    return parts
+
+
 @torch.no_grad()
 def stage2_stream_test_evaluation(
     model: nn.Module,
@@ -77,6 +84,7 @@ def stage2_stream_test_evaluation(
     *,
     umap_max: int = 8000,
     desc: str = "Stage2 test stream",
+    consolidate_every: int = 32,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     Single pass over the test loader: ``rf.predict`` on known-label rows only;
@@ -109,6 +117,8 @@ def stage2_stream_test_evaluation(
             zk = z[mk]
             yp_parts.append(rf.predict(zk))
             yt_parts.append(app[mk])
+            yt_parts = _consolidate_arr_list(yt_parts, every=consolidate_every)
+            yp_parts = _consolidate_arr_list(yp_parts, every=consolidate_every)
 
         if umap_max > 0 and umap_n < umap_max:
             need = umap_max - umap_n
@@ -116,6 +126,8 @@ def stage2_stream_test_evaluation(
             umap_z.append(z[:take])
             umap_y.append(app[:take])
             umap_n += take
+            umap_z = _consolidate_arr_list(umap_z, every=consolidate_every)
+            umap_y = _consolidate_arr_list(umap_y, every=consolidate_every)
 
     zu = np.concatenate(umap_z, axis=0) if umap_z else np.zeros((0, embed_dim), dtype=np.float32)
     yu = np.concatenate(umap_y, axis=0) if umap_y else np.array([], dtype=np.int64)
