@@ -148,6 +148,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     device = torch.device("cpu") if args.cpu else get_device(allow_cpu=args.cpu)
+    if device.type == "cuda":
+        torch.backends.cudnn.benchmark = True
 
     print(
         "\n*** Dataset notice ***\n"
